@@ -1,1 +1,1 @@
-{"schema":1,"phase":"running","updated_at":"2026-12-03T05:07:44.943739+00:00","reason":"","last_collection":"2026-12-03T00:45:04.040802+00:00","next_allowed":null,"run_url":"https://github.com/umarliaquat/job-scout/actions/runs/47040276989"}
+{"schema":1,"phase":"skipped","updated_at":"2026-12-03T05:07:52.727782+00:00","reason":"already_today","last_collection":"2026-12-03T00:45:04.040802+00:00","next_allowed":null,"run_url":"https://github.com/umarliaquat/job-scout/actions/runs/47040276989"}
