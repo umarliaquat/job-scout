@@ -103,7 +103,7 @@ function updateRefreshStatus(){
 const contexts={
  arrivals:'Newly discovered, unviewed roles dated within 30 days, with application evidence and Pakistan or flexible-location potential. New here does not mean newly posted.',
 
- promising:'Core design or product roles · dated within 30 days · application evidence · Pakistan or worldwide hiring advertised.',
+ promising:'Current and previous Best leads stay here. Read the latest application status and date before applying; older checks need confirmation.',
 
  stretch:'Recent, listed roles where location or scope needs a judgement call. Read the catch before preparing an application.',
 
@@ -117,7 +117,8 @@ const designRole=j=>['Product design','Design engineering','Web / visual design'
 function roleScope(j){const c=$('#category').value;return !c||(c==='design'?designRole(j):j.category===c);}
 const arrival=j=>window.scoutReading.isNew(j.id)&&available(j)&&['promising','stretch'].includes(j.priority)&&!closed(j);
 function readingChip(j){return window.scoutReading.isNew(j.id)?chip('New here','green'):window.scoutReading.isViewed(j.id)?chip('Viewed','neutral'):chip('Unviewed','blue');}
-function matchesView(j){return view==='discover'?(tabView==='arrivals'?arrival(j):tabView==='all'||j.priority===tabView&&available(j)):j.state===view;}
+const bestLead=j=>j.best_lead===true||j.priority==='promising';
+function matchesView(j){return view==='discover'?(tabView==='arrivals'?arrival(j):tabView==='all'||(tabView==='promising'?bestLead(j):j.priority===tabView)&&available(j)):j.state===view;}
 
 function excerpt(j){return j.description.replace(/^(?:About(?: the)? (?:role|company)|Job description)[\s:–-]*/i,'').slice(0,420);}
 
@@ -248,7 +249,7 @@ function render(){
 
  for(const name of ['saved','applied','dismissed'])$(`#${name}-count`).textContent=data.jobs.filter(j=>j.state===name).length;
 
- for(const name of ['promising','stretch','review'])$(`#${name}-count`).textContent=data.jobs.filter(j=>j.priority===name&&available(j)&&roleScope(j)).length;
+ for(const name of ['promising','stretch','review'])$(`#${name}-count`).textContent=data.jobs.filter(j=>(name==='promising'?bestLead(j):j.priority===name)&&available(j)&&roleScope(j)).length;
 
  $('#arrivals-count').textContent=data.jobs.filter(j=>arrival(j)&&roleScope(j)).length;
  $('#all-count').textContent=data.jobs.filter(roleScope).length;
@@ -271,7 +272,7 @@ function render(){
 
  const emptyTitle=discover&&tabView==='arrivals'?'You’re caught up on new arrivals.':discover&&tabView==='promising'?'No checked leads match this view.':'No roles match this view.';
 
- const emptyText=discover&&tabView==='arrivals'?'Existing listings are not counted again after a refresh. Check back after the morning update, or browse Best leads. New arrivals must also pass the recency, application and location checks.':discover&&tabView==='promising'?'The current collection has no recent core roles that meet the application and location checks together. Worth a chance has roles with trade-offs; Needs checking contains leads that still need verification.':'Try clearing your filters or exploring a different priority. Saved and applied roles are kept separately.';
+ const emptyText=discover&&tabView==='arrivals'?'Existing listings are not counted again after a refresh. Check back after the morning update, or browse Best leads. New arrivals must also pass the recency, application and location checks.':discover&&tabView==='promising'?'No current or previously qualified Best leads match these filters. Worth a chance and Needs checking contain additional opportunities.':'Try clearing your filters or exploring a different priority. Saved and applied roles are kept separately.';
 
  $('#results').className='';
 

@@ -14,6 +14,14 @@ def job(**values):
 
 
 class EvidenceTests(unittest.TestCase):
+    @patch('scout.permitted',return_value=True)
+    @patch('scout.fetch')
+    def test_abbreviated_employer_date_is_not_treated_as_new(self, fetch, _):
+        fetch.return_value=('<h1>Product Designer</h1><p>Remote or UAE. Posted 2 Oct 2026</p><a href="#apply">Apply for this role</a>', 'https://example.com/jobs/designer',False)
+        board=dict(company='Studio',kind='page',slug='studio',url='https://example.com/jobs/designer',website='https://example.com',location='Remote or UAE')
+        jobs,_=scout.career_page_jobs(board,0)
+        self.assertEqual(jobs[0]['published'],'2026-10-02T00:00:00+00:00')
+
     def test_generic_marketing_does_not_establish_eligibility(self):
         self.assertEqual(scout.geography('', 'Our product is used worldwide.')[0], 'Worth a chance')
         self.assertEqual(scout.geography('Germany', 'Work from anywhere.')[0], 'Worth a chance')

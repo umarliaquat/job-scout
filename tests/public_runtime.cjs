@@ -13,8 +13,10 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('web/public.js','utf8'
  await assert.rejects(api('/api/job',{id:'missing',state:'saved'}),/unavailable/);
  snapshot.jobs[0].checked_at='2020-01-01T00:00:00Z';await api('/api/scan');
  let current=await api('/api/jobs');assert.equal(current.jobs[0].verification,'Needs recheck');assert.equal(current.jobs[0].priority,'review');
+ assert.equal(current.jobs[0].best_lead,true,'A stale check retains Best lead membership');
  snapshot.jobs[0].published='2020-01-01T00:00:00Z';await api('/api/scan');
  assert.equal((await api('/api/jobs')).jobs[0].priority,'archive');
+ assert.equal((await api('/api/jobs')).jobs[0].best_lead,true,'Age does not remove Best lead membership');
  assert.equal((await context.window.scoutSearchStatus()).phase,'completed');
  assert.ok(fetched.startsWith('https://raw.githubusercontent.com/umarliaquat/job-scout/scout-status/'));
  statusDoc={schema:1,phase:'unrecognized'};await assert.rejects(context.window.scoutSearchStatus(),/Invalid search status/);

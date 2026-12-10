@@ -69,7 +69,7 @@ def date(value):
         parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
         return (parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)).isoformat()
     except (ValueError, OverflowError, OSError):
-        for fmt in ('%b %d, %Y','%B %d, %Y','%d %B %Y'):
+        for fmt in ('%b %d, %Y','%B %d, %Y','%d %B %Y','%d %b %Y'):
             try:
                 return datetime.strptime(str(value),fmt).replace(tzinfo=UTC).isoformat()
             except ValueError:
@@ -715,7 +715,7 @@ def career_page_jobs(board, hours):
                     location='Remote · country unconfirmed'
                 j=make_job(board['company'],board.get('title') or p.heading,location,body,target,'Employer page: '+board['company'])
                 if j:
-                    posted=re.search(r'\b(?:Posted|Published)(?:\s+on)?\s*:?\s*((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})',body,re.I)
+                    posted=re.search(r'\b(?:Posted|Published)(?:\s+on)?\s*:?\s*((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4})',body,re.I)
                     value=date(posted.group(1)) if posted else None
                     j.update(published=value,date_basis='Visible employer posting date' if value else 'Unknown',company_url=board['website'],direct=True,board_key='page:'+board['slug'],board_observed=now(),board_cached=cached)
                     page_jobs.append(j)

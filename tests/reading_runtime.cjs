@@ -98,5 +98,10 @@ vm.createContext(ui);vm.runInContext(code,ui);vm.runInContext(fs.readFileSync('w
  assert.equal((node('#results').innerHTML.match(/class="opportunity-card"/g)||[]).length,12);
  vm.runInContext("$('#search').value='no match';page=3;render()",ui);
  assert.equal(node('#pagination').hidden,true);
+ vm.runInContext("view='discover';tabView='promising'",ui);
+ ui.retained={...many[0],priority:'archive',best_lead:true,state:'new',verification:'Closed'};
+ assert.equal(vm.runInContext('matchesView(retained)',ui),true,'Best leads retain older and closed records with status visible');
+ assert.equal(vm.runInContext("matchesView({...retained,state:'applied'})",ui),false);
+ assert.equal(vm.runInContext('arrival(retained)',ui),false,'Retained history does not count as a fresh arrival');
  console.log('Interface checks passed: baseline empty state, new queue, chips, viewed removal and unviewed filter.');
 })().catch(e=>{console.error(e);process.exitCode=1});

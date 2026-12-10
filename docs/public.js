@@ -18,6 +18,7 @@ window.scoutApi=async function(path,body){
   if(!publicSnapshot){const response=await fetch('./jobs.json',{cache:'no-store'});if(!response.ok)throw new Error('Listings could not load. Reload the page to try again.');publicSnapshot=await response.json();}
   const result=structuredClone(publicSnapshot),tracking=window.scoutAccount?.active?{}:readTracking();
   for(const j of result.jobs){
+   j.best_lead=j.best_lead===true||j.priority==='promising';
    j.state=tracking[j.id]?.state||'new';j.notes=tracking[j.id]?.notes||'';
    if(j.checked_at&&Date.now()-Date.parse(j.checked_at)>86400000&&!['Closed','No longer listed'].includes(j.verification)){
     j.verification='Needs recheck';j.verification_evidence='This published application check is older than 24 hours. Open the employer listing before applying. '+j.verification_evidence;

@@ -9,6 +9,24 @@ import scout
 import publish
 
 class PublishPrivacyTests(unittest.TestCase):
+    def test_previous_best_survives_age_reclassification_and_missing_collection(self):
+        job=scout.make_job('Studio','Product Designer','Worldwide','Design SaaS workflows','https://example.com/job','Employer')
+        job.update(first_seen='2020-01-01T00:00:00+00:00',last_seen=scout.now(),published='2020-01-01T00:00:00+00:00',verification='Closed')
+        previous=dict(jobs=[dict(job,priority='promising',notes='PRIVATE_NOTE_MARKER')])
+        source=dict(jobs=[job],sources=[],last_run=None)
+        result=publish.public_snapshot(source,previous)['jobs'][0]
+        self.assertTrue(result['best_lead'])
+        self.assertEqual(result['priority'],'archive')
+        self.assertEqual(result['verification'],'Closed')
+        missing=publish.public_snapshot(dict(jobs=[],sources=[],last_run=None),dict(jobs=[result]))['jobs'][0]
+        self.assertTrue(missing['best_lead'])
+        self.assertEqual(missing['verification'],'Closed')
+        self.assertNotIn('PRIVATE_',json.dumps(missing))
+        result['verification']='Application form found'
+        missing=publish.public_snapshot(dict(jobs=[],sources=[],last_run=None),dict(jobs=[result]))['jobs'][0]
+        self.assertEqual(missing['verification'],'Needs recheck')
+        self.assertIsNone(missing['checked_at'])
+
     def test_account_configuration_never_publishes_privileged_keys(self):
         config=dict(enabled=True,url='https://example.supabase.co',provider='github')
         publish.validate_account_config(dict(config,publishableKey='sb_publishable_example'))

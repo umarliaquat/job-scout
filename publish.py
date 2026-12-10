@@ -80,12 +80,27 @@ def collection_report(jobs, previous):
 
 def public_snapshot(snapshot,previous=None):
     jobs=[]
+    previous_best={j['id']:j for j in (previous or {}).get('jobs',[])
+                   if j.get('best_lead') is True or j.get('priority')=='promising'}
     for raw in snapshot['jobs']:
         j={key:raw[key] for key in PUBLIC_FIELDS if key in raw}
         j.update(state='new',notes='')
         # Recompute without private profile, personalized fit, notes or user actions.
         j=scout.opportunity(scout.score(j,30))
+        j['best_lead']=j['priority']=='promising' or j['id'] in previous_best
         jobs.append(j)
+    present={j['id'] for j in jobs}
+    for ident,raw in previous_best.items():
+        if ident in present:
+            continue
+        retained={key:raw[key] for key in PUBLIC_FIELDS if key in raw}
+        retained.update(state='new',notes='')
+        if retained.get('verification') not in ('Closed','No longer listed'):
+            retained.update(verification='Needs recheck',
+                            verification_evidence='Previously a Best lead; absent from the latest collection. Check the employer before applying.',checked_at=None)
+        retained=scout.opportunity(scout.score(retained,30))
+        retained['best_lead']=True
+        jobs.append(retained)
     return dict(jobs=sorted(jobs,key=lambda j:j['attention_rank'],reverse=True),
                 sources=[dict(name=s['name'],status=s['status'],checked=s['checked'],detail=source_detail(s)) for s in snapshot['sources']],
                 collection_report=collection_report(jobs,previous),
